@@ -166,7 +166,10 @@ class NewsWorker(
             } else {
                 setForeground(ForegroundInfo(1005, notification))
             }
-        } catch (e: Exception) { LogManager.log("WORKER_ERR", "Помилка Foreground: ${e.message}") }
+        } catch (e: Exception) {
+            LogManager.log("WORKER_ERR", "Foreground FAIL: ${e.javaClass.simpleName}: ${e.message}")
+            return Result.retry()
+        }
 
         val cachedNews = cacheManager.loadNews()
         val existingTitles = cachedNews.flatMap { listOf(it.title.trim().lowercase(), it.originalTitle.trim().lowercase()) }.filter { it.isNotEmpty() }.toSet()
@@ -261,7 +264,8 @@ class NewsWorker(
         }
 
         val allCached = cacheManager.loadNews()
-        val toProcess = allCached.filter { it.status == "В черзі" || it.status == "Ліміт AI" }
+        val toProcess = allCached.filter { it.status == "В черзі" || it.status == "Ліміт AI" }.take(5)
+        LogManager.log("WORKER", "До обробки: ${toProcess.size} (всього в черзі: ${allCached.size})")
 
         if (toProcess.isNotEmpty() && !AiRewriter.isGloballyBlocked()) {
             AiRewriter.processAllNewsWithAi(toProcess, appContext) { item ->

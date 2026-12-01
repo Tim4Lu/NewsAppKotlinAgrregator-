@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         com.newsapp.data.LogManager.log("TRACE", "Викликано функцію: onCreate")
         super.onCreate(savedInstanceState)
+        com.newsapp.data.LogManager.init(this)
         Log.d("MainActivity", "[LOG] onCreate запущено")
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
 
             WorkManager.getInstance(this).enqueueUniquePeriodicWork(
                 "NewsBackgroundWorker",
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 workRequest
             )
             LogManager.log("WORKER", "Фоновий воркер успішно заплановано (кожні 15 хв)")

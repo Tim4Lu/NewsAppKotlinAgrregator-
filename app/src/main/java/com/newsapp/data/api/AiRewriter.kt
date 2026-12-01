@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import com.newsapp.BuildConfig
 import com.newsapp.data.LogManager
 import com.newsapp.model.NewsItem
-import com.newsapp.service.NewsProcessingService
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.engine.cio.endpoint
@@ -256,7 +255,6 @@ object AiRewriter {
     }
 
     private suspend fun processAllNewsWithAiInternal(newsList: List<NewsItem>, context: Context? = null, onItemProcessed: suspend (NewsItem) -> Unit) {
-        // context?.let { NewsProcessingService.start(it) } // Вимкнено для WorkManager
         try {
             val newsToProcess = mutableListOf<NewsItem>()
             for (item in newsList) {
@@ -322,7 +320,7 @@ object AiRewriter {
                     processingNewsIds.remove(item.id)
                 }
             }
-        } finally { /* context?.let { NewsProcessingService.stop(it) } */ }
+        } finally { }
     }
 
     suspend fun callGroqApi(prompt: String, modelName: String = "openai/gpt-oss-120b", newsId: String = ""): String? {
